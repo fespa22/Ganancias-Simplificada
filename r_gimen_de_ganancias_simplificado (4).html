@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F&S Consultoría ● Coaching | Régimen Simplificado 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: F&S Official (Dark Charcoal #222222, Coral Red #e54848, Light Gray #f9f9f9, White #ffffff) -->
+    
+    <!-- Application Structure Plan: 
+         Estructura de navegación por pestañas (Tabs) estilo "Dashboard" interactivo de alta gama.
+         Se eligió esta estructura para evitar abrumar al cliente con un muro de texto legal. 
+         Al dividirlo en "Resumen", "Requisitos", "Beneficios vs Riesgos" y "Nuestra Recomendación", 
+         el cliente puede digerir la información a su propio ritmo. El último panel incluye ahora
+         un formulario interactivo de toma de decisión que consolida Nombre, Apellido, DNI y Mail,
+         generando un mail automático dirigido a federico@fys.com.ar para facilitar el envío.
+    -->
+
+    <!-- Visualization & Content Choices: 
+         - Report Info: Requisitos monetarios -> Goal: Informar -> Viz: Tarjetas numéricas estructuradas con estética F&S -> Justification: Facilidad de asimilación de cifras complejas.
+         - Report Info: Límite de error del 15% -> Goal: Concientizar sobre la precisión requerida -> Viz: Gráfico de Anillo (Chart.js) personalizado en tonos Coral Red (#e54848) y Carbón (#222222) -> Justification: Representación visual del margen de tolerancia antes de la pérdida del beneficio.
+         - Report Info: Captura de Conformidad -> Goal: Recolección de datos -> Viz: Formulario interactivo con validación de campos, botón de mailto integrado y botón alternativo de portapapeles.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9f9f9;
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-btn.active {
+            background-color: #e54848; /* F&S Coral Red */
+            color: white;
+            border-color: #e54848;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col md:flex-row">
+
+    <!-- Sidebar Navigation -->
+    <nav class="w-full md:w-64 bg-[#222222] text-slate-100 flex flex-col md:min-h-screen sticky top-0 z-10 shadow-xl border-r border-[#e54848]/20">
+        <div class="p-6 border-b border-slate-700/50 flex flex-col items-center">
+            
+            <!-- Logo Container with Image and Plain Text Fallback -->
+            <div class="w-full max-w-[190px] bg-transparent flex flex-col items-center select-none">
+                <!-- Official Logo Image loaded from image_212540.png -->
+                <img id="brand-logo" src="image_212540.png" alt="F&S Consultoría ● Coaching" class="w-full max-h-24 object-contain mb-2" onerror="this.style.display='none'; document.getElementById('text-logo').classList.remove('hidden');">
+                
+                <!-- Plain Text Fallback (In case the local image file isn't present in the active folder) -->
+                <div id="text-logo" class="hidden text-center w-full py-4">
+                    <h1 class="text-2xl font-bold tracking-tight text-white font-serif"></h1>
+                    <div class="w-12 h-[2px] bg-[#e54848] mx-auto my-2"></div>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-300 font-semibold leading-relaxed">
+                        F&S Consultoría ● Coaching
+                    </p>
+                </div>
+            </div>
+
+            <p class="text-[11px] text-slate-400 mt-4 font-semibold tracking-wider text-center uppercase">Circular Informativa 2025</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4 px-3 flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-x-visible">
+            <button onclick="switchTab('resumen')" id="btn-resumen" class="nav-btn active flex-shrink-0 md:w-full text-left px-4 py-3 rounded-lg border border-slate-700/50 hover:bg-[#2c2c2c] transition-colors font-medium">
+                &#128196; 1. ¿Qué es?
+            </button>
+            <button onclick="switchTab('requisitos')" id="btn-requisitos" class="nav-btn flex-shrink-0 md:w-full text-left px-4 py-3 rounded-lg border border-slate-700/50 hover:bg-[#2c2c2c] transition-colors font-medium">
+                &#128203; 2. Requisitos
+            </button>
+            <button onclick="switchTab('riesgos')" id="btn-riesgos" class="nav-btn flex-shrink-0 md:w-full text-left px-4 py-3 rounded-lg border border-slate-700/50 hover:bg-[#2c2c2c] transition-colors font-medium">
+                &#9888;&#65039; 3. Pro y Contras
+            </button>
+            <button onclick="switchTab('accion')" id="btn-accion" class="nav-btn flex-shrink-0 md:w-full text-left px-4 py-3 rounded-lg border border-slate-700/50 hover:bg-[#2c2c2c] transition-colors font-medium">
+                &#128302; 4. Recomendación
+            </button>
+        </div>
+        <div class="p-4 border-t border-slate-700/50 hidden md:block text-center">
+            <p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Más de 20 años de experiencia</p>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-6 md:p-12 max-w-5xl mx-auto w-full">
+        
+        <header class="mb-8 border-b border-slate-200 pb-4">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-[#222222] mb-1">Régimen de Ganancias Simplificado</h2>
+            <p class="text-lg text-slate-600">Una explicación simple de la Ley de Inocencia Fiscal por <span class="text-[#e54848] font-bold">F&amp;S Consultoría ● Coaching</span></p>
+        </header>
+
+        <!-- TAB 1: Resumen -->
+        <section id="tab-resumen" class="tab-content active">
+            <div class="bg-slate-100 border-l-4 border-[#e54848] p-4 mb-8 rounded-r-lg">
+                <p class="text-[#222222] font-medium">
+                    <strong>Propósito de esta sección:</strong> Aquí le explicamos de forma general y resumida en qué consiste este nuevo sistema tributario, cómo interactúa usted con ARCA y por qué representa un cambio respecto a las declaraciones juradas tradicionales.
+                </p>
+            </div>
+
+            <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-100 mb-6">
+                <h3 class="text-2xl font-bold mb-4 text-[#222222]">&#128161; ¿Qué es este nuevo sistema?</h3>
+                <p class="text-lg mb-4 leading-relaxed">
+                    Es una opción para realizar tu declaración de Ganancias anual con una menor cantidad de carga de datos formales. Funciona de manera proactiva por parte del fisco.
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <div class="p-5 bg-slate-50 rounded-lg border border-slate-200">
+                        <div class="text-2xl mb-2 text-[#e54848]">&#128187;</div>
+                        <h4 class="font-bold text-[#222222] text-lg mb-2">¿Cómo funciona?</h4>
+                        <p class="text-slate-600">ARCA te muestra un borrador armado con los datos que ya tienen de vos (tus facturas, gastos, etc.). Vos la revisás, hacés ajustes si es necesario, y la presentás.</p>
+                    </div>
+                    <div class="p-5 bg-slate-50 rounded-lg border border-slate-200">
+                        <div class="text-2xl mb-2 text-[#e54848]">&#128270;</div>
+                        <h4 class="font-bold text-[#222222] text-lg mb-2">Menos Información a ARCA</h4>
+                        <p class="text-slate-600">Si elegís esta opción, <strong>ya no tenés la obligación de informar tu patrimonio</strong> al principio y al fin del año, ni detallar lo que gastás para vivir.</p>
+                    </div>
+                </div>
+
+                <div class="mt-8 p-4 bg-amber-50 text-amber-800 rounded-lg border border-amber-200">
+                    <strong>&#9888;&#65039; Cuidado con el término "Simplificado":</strong>
+                    Si bien el nombre da la impresión de ser "más fácil", no es tan así. La simplicidad radica en que se informan menos datos al fisco, pero la confección interna de la declaración y nuestro análisis patrimonial sigue siendo fundamental y hasta más crítico que antes.
+                </div>
+            </div>
+            
+            <div class="text-right">
+                <button onclick="switchTab('requisitos')" class="bg-[#e54848] hover:bg-[#cb3c3c] text-white font-bold py-3 px-6 rounded-lg shadow-md transition-colors border border-slate-800/10">
+                    Siguiente: Ver Requisitos &#10140;
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 2: Requisitos -->
+        <section id="tab-requisitos" class="tab-content">
+            <div class="bg-slate-100 border-l-4 border-[#e54848] p-4 mb-8 rounded-r-lg">
+                <p class="text-[#222222] font-medium">
+                    <strong>Propósito de esta sección:</strong> El objetivo de esta vista es que usted pueda explorar rápidamente los límites cuantitativos y categóricos (Ingresos, Bienes y Tipo de Contribuyente) exigidos por la ley durante los últimos tres años para poder ingresar al sistema.
+                </p>
+            </div>
+
+            <h3 class="text-2xl font-bold mb-6 text-[#222222]">¿Quiénes pueden entrar al régimen?</h3>
+            <p class="mb-6 text-lg text-slate-600">Podés sumarte si en el año anterior (2024) y los dos previos (2023 y 2022) cumpliste estos tres límites de forma simultánea:</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Tarjeta 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-[#e54848] text-center transform hover:-translate-y-1 transition-transform">
+                    <div class="text-5xl mb-4">&#128176;</div>
+                    <h4 class="font-bold text-slate-500 uppercase text-sm tracking-wider mb-1">Límite de Ingresos</h4>
+                    <p class="text-2xl font-black text-[#222222] mb-2">&lt; $1.000 Millones</p>
+                    <p class="text-sm text-slate-500">Al año. Sumando sueldos, alquileres, jubilaciones, etc., gravados o exentos.</p>
+                </div>
+                
+                <!-- Tarjeta 2 -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-[#222222] text-center transform hover:-translate-y-1 transition-transform">
+                    <div class="text-5xl mb-4">&#127960;&#65039;</div>
+                    <h4 class="font-bold text-slate-500 uppercase text-sm tracking-wider mb-1">Límite de Bienes</h4>
+                    <p class="text-2xl font-black text-[#222222] mb-2">&lt; $10.000 Millones</p>
+                    <p class="text-sm text-slate-500">Patrimonio total (casas, autos, ahorros) sin descontar deudas o pasivos.</p>
+                </div>
+
+                <!-- Tarjeta 3 -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-slate-400 text-center transform hover:-translate-y-1 transition-transform">
+                    <div class="text-5xl mb-4">&#127970;</div>
+                    <h4 class="font-bold text-slate-500 uppercase text-sm tracking-wider mb-1">Categoría</h4>
+                    <p class="text-2xl font-black text-[#222222] mb-2">No Gran Contribuyente</p>
+                    <p class="text-sm text-slate-500">No debés estar categorizado por el fisco dentro de ese grupo corporativo.</p>
+                </div>
+            </div>
+
+            <div class="text-right flex justify-between">
+                <button onclick="switchTab('resumen')" class="text-slate-500 hover:text-slate-800 font-medium py-3 px-4 transition-colors">
+                    &#11013; Volver
+                </button>
+                <button onclick="switchTab('riesgos')" class="bg-[#e54848] hover:bg-[#cb3c3c] text-white font-bold py-3 px-6 rounded-lg shadow-md transition-colors border border-slate-800/10">
+                    Siguiente: Beneficios y Riesgos &#10140;
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 3: Beneficios y Riesgos -->
+        <section id="tab-riesgos" class="tab-content">
+            <div class="bg-slate-100 border-l-4 border-[#e54848] p-4 mb-8 rounded-r-lg">
+                <p class="text-[#222222] font-medium">
+                    <strong>Propósito de esta sección:</strong> Contrastamos los grandes beneficios legales (el "Tapón Fiscal") frente a los riesgos operativos (los "huecos" normativos). Además, mediante un gráfico interactivo, visibilizamos por qué el estrecho margen de error del 15% hace vital nuestro control exhaustivo.
+                </p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-8 mb-8">
+                <!-- Beneficios -->
+                <div class="flex-1 bg-white p-6 rounded-xl shadow-sm border border-emerald-200">
+                    <h3 class="text-2xl font-bold mb-4 text-emerald-700 flex items-center gap-2">
+                        <span>&#128304;</span> Los Grandes Beneficios
+                    </h3>
+                    <p class="mb-4 text-slate-600">Por qué te recomendamos entrar:</p>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="text-emerald-500 mr-2 text-xl">&#10004;&#65039;</span>
+                            <div>
+                                <strong class="block text-slate-800">El "Tapón Fiscal"</strong>
+                                <span class="text-slate-600 text-sm">Si presentás este año bajo el sistema simplificado y pagás a término, el fisco <strong>ya no puede revisarte los años anteriores</strong> no prescriptos. Es un "borrón y cuenta nueva" para Ganancias e IVA.</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-emerald-500 mr-2 text-xl">&#10004;&#65039;</span>
+                            <div>
+                                <strong class="block text-slate-800">Dineros no declarados</strong>
+                                <span class="text-slate-600 text-sm">Permite la utilización de dinero "del colchón" para tu actividad, <strong>siempre y cuando se bancarice</strong>.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Riesgos -->
+                <div class="flex-1 bg-white p-6 rounded-xl shadow-sm border border-red-200">
+                    <h3 class="text-2xl font-bold mb-4 text-red-600 flex items-center gap-2">
+                        <span>&#9888;&#65039;</span> Los Huecos Legales (Riesgos)
+                    </h3>
+                    <p class="mb-4 text-slate-600">Situaciones que pueden hacerte perder el escudo:</p>
+                    <ul class="space-y-4">
+                        <li class="p-3 bg-red-50 rounded border border-red-100">
+                            <strong class="text-red-800">A. Inspección en marcha:</strong>
+                            <p class="text-sm text-red-700 mt-1">La ley no aclara qué pasa si ya te están investigando por 2024. Es un gris legal donde podrías perder el "escudo".</p>
+                        </li>
+                        <li class="p-3 bg-red-50 rounded border border-red-100">
+                            <strong class="text-red-800">B. Facturas Apócrifas (APOC):</strong>
+                            <p class="text-sm text-red-700 mt-1">Si el fisco decide internamente que un proveedor tuyo "no es confiable", <strong>perdés todo el escudo automáticamente</strong>, sin importar si el monto era chico.</p>
+                        </li>
+                        <li class="p-3 bg-red-50 rounded border border-red-100">
+                            <strong class="text-red-800">C. Obligación Bancaria:</strong>
+                            <p class="text-sm text-red-700 mt-1">Si manejás el dinero en efectivo "por fuera" del sistema financiero, perdes los beneficios inmediatamente.</p>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Gráfico de riesgo del 15% -->
+            <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200 mb-8">
+                <h3 class="text-xl font-bold text-center text-[#222222] mb-2">El Margen de Error: La trampa oculta</h3>
+                <p class="text-center text-slate-600 mb-6 max-w-2xl mx-auto">
+                    La ley dice que si hay un error mayor al <strong>15%</strong> (o $100 millones) entre lo que declaramos y la realidad, <strong>el escudo fiscal se rompe por completo</strong>.
+                </p>
+                
+                <div class="chart-container">
+                    <canvas id="riskChart"></canvas>
+                </div>
+            </div>
+
+            <div class="text-right flex justify-between">
+                <button onclick="switchTab('requisitos')" class="text-slate-500 hover:text-slate-800 font-medium py-3 px-4 transition-colors">
+                    &#11013; Volver
+                </button>
+                <button onclick="switchTab('accion')" class="bg-[#e54848] hover:bg-[#cb3c3c] text-white font-bold py-3 px-6 rounded-lg shadow-md transition-colors border border-slate-800/10">
+                    Siguiente: Nuestra Recomendación &#10140;
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 4: Acción y Recomendación -->
+        <section id="tab-accion" class="tab-content">
+            <div class="bg-slate-100 border-l-4 border-[#e54848] p-4 mb-8 rounded-r-lg">
+                <p class="text-[#222222] font-medium">
+                    <strong>Propósito de esta sección:</strong> Aquí establecemos nuestra postura profesional. Explicamos por qué, pese a la simplificación del gobierno, requerimos el mismo nivel de documentación de su parte. Finalmente, solicitamos su decisión y el envío digital a nuestra firma.
+                </p>
+            </div>
+
+            <div class="bg-[#222222] text-white p-8 rounded-xl shadow-lg mb-8 border border-[#e54848]/20">
+                <h3 class="text-2xl font-bold mb-4 flex items-center gap-2">
+                    <span class="text-3xl">&#128221;</span> ¿Por qué te vamos a seguir pidiendo los mismos papeles de siempre?
+                </h3>
+                <p class="text-lg text-slate-200 mb-4 font-light">
+                    Acá queremos ser muy claros: <strong class="text-white">Que la presentación ante el fisco sea más simple no significa que el análisis de siempre no tenga que hacerse.</strong>
+                </p>
+                <p class="text-slate-200 mb-4">
+                    Como vimos en el gráfico anterior, un error superior al 15% destruye el Tapón Fiscal. Eso hace que tener nuestros papeles de trabajo internos perfectamente auditados tome <strong>aún mayor relevancia que antes</strong>, aunque no se envíen formalmente a ARCA.
+                </p>
+                <div class="bg-[#2c2c2c] p-4 rounded-lg border-l-4 border-[#e54848]">
+                    <p class="text-slate-200 italic">"Para evitar que cometas un error que destruya tu escudo protector, en el estudio vamos a seguir haciendo el trabajo con el mismo nivel de detalle, control y auditoría que antes. La simplificación será solo de cara al fisco; entre nosotros, nos seguiremos cuidando con máxima precisión."</p>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-xl shadow-md border-2 border-slate-100">
+                <h3 class="text-2xl font-bold mb-2 text-slate-800">Confirmación de Adhesión 2025</h3>
+                <p class="text-slate-600 mb-6">
+                    Vencimiento excepcional prorrogado hasta el <strong>27 de julio de 2026</strong>. Por favor, completá tus datos e indicanos tu decisión:
+                </p>
+
+                <div id="form-container" class="space-y-4">
+                    <!-- Form Fields -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1" for="user-nombre">Nombre *</label>
+                            <input type="text" id="user-nombre" class="w-full p-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e54848]" placeholder="Ej: Bautista" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1" for="user-apellido">Apellido *</label>
+                            <input type="text" id="user-apellido" class="w-full p-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e54848]" placeholder="Ej: Gargantini" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1" for="user-dni">DNI / Documento *</label>
+                            <input type="text" id="user-dni" class="w-full p-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e54848]" placeholder="Ej: 32345936" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1" for="user-mail">Email de contacto *</label>
+                            <input type="email" id="user-mail" class="w-full p-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e54848]" placeholder="Ej: bautista@gargantini.com" required>
+                        </div>
+                    </div>
+
+                    <!-- Decision Radios -->
+                    <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors border-slate-200">
+                        <input type="radio" name="decision" value="Adherir al Régimen Simplificado" class="w-5 h-5 text-[#e54848] form-radio" onchange="toggleForm(true)">
+                        <div class="ml-3">
+                            <span class="block text-slate-800 font-bold">Sí, quiero adherir al Régimen Simplificado</span>
+                            <span class="block text-slate-500 text-sm">Entiendo los riesgos y acepto proveer la documentación detallada al estudio.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors border-slate-200">
+                        <input type="radio" name="decision" value="Mantenerse en el Régimen General" class="w-5 h-5 text-red-600 form-radio" onchange="toggleForm(true)">
+                        <div class="ml-3">
+                            <span class="block text-slate-800 font-bold">No, prefiero mantenerme en el Régimen General</span>
+                            <span class="block text-slate-500 text-sm">Renuncio a los beneficios del Tapón Fiscal.</span>
+                        </div>
+                    </label>
+
+                    <div id="signature-block" class="hidden mt-6 pt-6 border-t border-slate-200 animate-[fadeIn_0.3s_ease-in-out]">
+                        <p class="mb-4 text-sm text-slate-600">Al hacer clic en el botón de abajo se abrirá tu gestor de correo predeterminado para enviar la conformidad a <strong>federico@fys.com.ar</strong>.</p>
+                        <button onclick="submitDecision()" class="w-full bg-[#e54848] hover:bg-[#cb3c3c] text-white font-bold py-4 px-6 rounded-lg shadow-md transition-colors text-lg border border-slate-800/10">
+                            Confirmar y enviar correo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Success State and Clipboard Backup -->
+                <div id="success-message" class="hidden mt-6 p-6 bg-emerald-50 text-emerald-800 rounded-lg border border-emerald-200">
+                    <div class="text-center">
+                        <div class="text-4xl mb-2">&#10004;&#65039;</div>
+                        <h4 class="text-xl font-bold mb-1">¡Decisión Procesada!</h4>
+                        <p class="text-sm text-slate-600 mb-4">Hemos intentado abrir tu gestor de correos electrónico con el destinatario <strong>federico@fys.com.ar</strong>.</p>
+                    </div>
+                    
+                    <div class="bg-white p-4 rounded border border-emerald-200 text-slate-700 text-sm font-mono whitespace-pre mb-4 overflow-x-auto" id="preview-text"></div>
+                    
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button onclick="copyToClipboard()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded text-sm transition-colors">
+                            Copiar texto al portapapeles
+                        </button>
+                        <button onclick="openMailtoAgain()" class="flex-1 bg-[#222222] hover:bg-slate-800 text-white font-bold py-2.5 px-4 rounded text-sm transition-colors">
+                            Reabrir correo
+                        </button>
+                    </div>
+                    <div class="text-center mt-3" id="copy-confirmation"></div>
+                </div>
+            </div>
+            
+            <div class="text-left mt-8">
+                <button onclick="switchTab('riesgos')" class="text-slate-500 hover:text-slate-800 font-medium py-3 px-4 transition-colors">
+                    &#11013; Volver
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // State Management
+        let appState = {
+            currentTab: 'resumen',
+            chartInitialized: false,
+            formData: {
+                nombre: '',
+                apellido: '',
+                dni: '',
+                mail: '',
+                decision: ''
+            }
+        };
+
+        // Navigation Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById('btn-' + tabId).classList.add('active');
+
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById('tab-' + tabId).classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (tabId === 'riesgos' && !appState.chartInitialized) {
+                initChart();
+                appState.chartInitialized = true;
+            }
+        }
+
+        // Chart.js Implementation
+        function initChart() {
+            const ctx = document.getElementById('riskChart').getContext('2d');
+            
+            const centerTextPlugin = {
+                id: 'centerText',
+                beforeDraw: function(chart) {
+                    var width = chart.width,
+                        height = chart.height,
+                        ctx = chart.ctx;
+
+                    ctx.restore();
+                    var fontSize = (height / 114).toFixed(2);
+                    ctx.font = "bold " + fontSize + "em sans-serif";
+                    ctx.textBaseline = "middle";
+                    ctx.fillStyle = "#222222"; // F&S Charcoal
+
+                    var text = "15%",
+                        textX = Math.round((width - ctx.measureText(text).width) / 2),
+                        textY = height / 2;
+
+                    ctx.fillText(text, textX, textY);
+                    
+                    ctx.font = "normal " + (fontSize/3).toFixed(2) + "em sans-serif";
+                    ctx.fillStyle = "#64748b";
+                    var text2 = "Margen Máximo",
+                        text2X = Math.round((width - ctx.measureText(text2).width) / 2),
+                        text2Y = (height / 2) + 30;
+                        
+                    ctx.fillText(text2, text2X, text2Y);
+                    ctx.save();
+                }
+            };
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Tolerancia de Error (Riesgo)', 'Precisión Requerida (Seguridad)'],
+                    datasets: [{
+                        data: [15, 85],
+                        backgroundColor: [
+                            '#e54848', // F&S Coral Red
+                            '#222222'  // F&S Charcoal
+                        ],
+                        hoverBackgroundColor: [
+                            '#cb3c3c',
+                            '#111111'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    size: 14,
+                                    family: "'Segoe UI', sans-serif"
+                                },
+                                generateLabels: function(chart) {
+                                    const data = chart.data;
+                                    if (data.labels.length && data.datasets.length) {
+                                        return data.labels.map((label, i) => {
+                                            const meta = chart.getDatasetMeta(0);
+                                            const ds = data.datasets[0];
+                                            const arc = meta.data[i];
+                                            const custom = arc && arc.custom || {};
+                                            const getValueAtIndexOrDefault = Chart.helpers.getValueAtIndexOrDefault;
+                                            const arcOpts = chart.options.elements.arc;
+                                            const fill = custom.backgroundColor ? custom.backgroundColor : getValueAtIndexOrDefault(ds.backgroundColor, i, arcOpts.backgroundColor);
+                                            const stroke = custom.borderColor ? custom.borderColor : getValueAtIndexOrDefault(ds.borderColor, i, arcOpts.borderColor);
+                                            const bw = custom.borderWidth ? custom.borderWidth : getValueAtIndexOrDefault(ds.borderWidth, i, arcOpts.borderWidth);
+
+                                            let text = label;
+                                            if(text.length > 25) {
+                                                text = text.substring(0, 22) + '...';
+                                            }
+
+                                            return {
+                                                text: text + ' (' + ds.data[i] + '%)',
+                                                fillStyle: fill,
+                                                strokeStyle: stroke,
+                                                lineWidth: bw,
+                                                hidden: isNaN(ds.data[i]) || meta.data[i].hidden,
+                                                index: i
+                                            };
+                                        });
+                                    }
+                                    return [];
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(34, 34, 34, 0.95)',
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 14 },
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ' + context.parsed + '% del total declarado';
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                },
+                plugins: [centerTextPlugin]
+            });
+        }
+
+        // Form Logic
+        function toggleForm(showBtn) {
+            const block = document.getElementById('signature-block');
+            block.classList.remove('hidden');
+        }
+
+        // Mail construct functions
+        function generateMailString() {
+            return "Hola Federico,\n\n" +
+                   "Por medio de la presente, confirmo mi decisión respecto al Régimen Simplificado de Ganancias 2025.\n\n" +
+                   "Datos del Contribuyente:\n" +
+                   "- Nombre: " + appState.formData.nombre + "\n" +
+                   "- Apellido: " + appState.formData.apellido + "\n" +
+                   "- DNI: " + appState.formData.dni + "\n" +
+                   "- Email: " + appState.formData.mail + "\n\n" +
+                   "Decisión tomada:\n" +
+                   "*** " + appState.formData.decision + " ***\n\n" +
+                   "Atentamente,\n" +
+                   appState.formData.nombre + " " + appState.formData.apellido;
+        }
+
+        function getMailtoUrl() {
+            const recipient = "federico@fys.com.ar";
+            const subject = "Conformidad Regimen Simplificado - " + appState.formData.nombre + " " + appState.formData.apellido + " (DNI: " + appState.formData.dni + ")";
+            const body = generateMailString();
+            return "mailto:" + recipient + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+        }
+
+        function submitDecision() {
+            // Validation
+            const nombre = document.getElementById('user-nombre').value.trim();
+            const apellido = document.getElementById('user-apellido').value.trim();
+            const dni = document.getElementById('user-dni').value.trim();
+            const mail = document.getElementById('user-mail').value.trim();
+            const decisionRadio = document.querySelector('input[name="decision"]:checked');
+
+            if (!nombre || !apellido || !dni || !mail) {
+                alert("Por favor completa todos los campos del formulario antes de continuar.");
+                return;
+            }
+
+            if (!decisionRadio) {
+                alert("Por favor selecciona una opción de conformidad antes de continuar.");
+                return;
+            }
+
+            // Save state
+            appState.formData = {
+                nombre: nombre,
+                apellido: apellido,
+                dni: dni,
+                mail: mail,
+                decision: decisionRadio.value
+            };
+
+            // Toggle view
+            document.getElementById('form-container').classList.add('hidden');
+            const successMsg = document.getElementById('success-message');
+            successMsg.classList.remove('hidden');
+
+            const previewText = document.getElementById('preview-text');
+            previewText.textContent = generateMailString();
+
+            // Open mail link
+            openMailtoAgain();
+        }
+
+        function openMailtoAgain() {
+            window.location.href = getMailtoUrl();
+        }
+
+        function copyToClipboard() {
+            const body = generateMailString();
+            
+            // Create fallback textarea element for iframe execCommand copying
+            const el = document.createElement('textarea');
+            el.value = body;
+            el.setAttribute('readonly', '');
+            el.style.position = 'absolute';
+            el.style.left = '-9999px';
+            document.body.appendChild(el);
+            
+            el.select();
+            el.setSelectionRange(0, 99999); // For mobile devices
+            
+            try {
+                document.execCommand('copy');
+                const confirmation = document.getElementById('copy-confirmation');
+                confirmation.innerHTML = '<span class="text-emerald-600 font-bold text-sm">&#10004;&#65039; ¡Texto copiado con éxito! Ahora podés pegarlo en tu gestor de mail manual.</span>';
+                setTimeout(() => {
+                    confirmation.innerHTML = '';
+                }, 4000);
+            } catch (err) {
+                alert("No se pudo copiar automáticamente. Por favor selecciona el texto y cópialo manualmente.");
+            }
+            
+            document.body.removeChild(el);
+        }
+    </script>
+</body>
+</html>
